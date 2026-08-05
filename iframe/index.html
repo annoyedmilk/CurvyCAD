@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>CurvyCAD</title>
+	<!-- CSS inlined and script src absolute: the host serves this from a virtual
+	     root, and relative asset paths 404 silently, leaving a blank dialog. -->
+	<style>
+		:root {
+			--bg: #1b1b1d;
+			--panel: #242426;
+			--line: #333336;
+			--text: #d4d4d6;
+			--dim: #85858a;
+			--accent: #2b8cff;
+		}
+
+		* { box-sizing: border-box; }
+		html, body { height: 100%; }
+
+		body {
+			margin: 0;
+			font: 12px/1.5 "Segoe UI", system-ui, sans-serif;
+			background: var(--bg);
+			color: var(--text);
+			display: flex;
+			flex-direction: column;
+			overflow: hidden;
+		}
+
+		header {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			padding: 10px 14px;
+			border-bottom: 1px solid var(--line);
+			flex: none;
+		}
+
+		#pathName { color: var(--dim); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+		main {
+			flex: 1;
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) 260px;
+			min-height: 0;
+		}
+
+		#stage {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			padding: 16px;
+			min-width: 0;
+			background: #171718;
+		}
+
+		#previewCanvas { max-width: 100%; max-height: 100%; }
+
+		aside {
+			border-left: 1px solid var(--line);
+			padding: 12px;
+			overflow-y: auto;
+			display: flex;
+			flex-direction: column;
+			gap: 14px;
+		}
+
+		h2 {
+			font-size: 10px;
+			letter-spacing: .08em;
+			text-transform: uppercase;
+			color: var(--dim);
+			margin: 0 0 7px;
+			font-weight: 600;
+		}
+
+		select, input[type="number"], button {
+			background: #2d2d30;
+			border: 1px solid var(--line);
+			color: var(--text);
+			border-radius: 4px;
+			padding: 5px 7px;
+			font: inherit;
+			min-width: 0;
+		}
+
+		button { cursor: pointer; }
+		button:hover:not(:disabled) { border-color: var(--accent); }
+		button:disabled { opacity: .4; cursor: default; }
+
+		button.primary {
+			background: var(--accent);
+			border-color: var(--accent);
+			color: #fff;
+			padding: 6px 16px;
+			font-weight: 500;
+		}
+
+		button.link {
+			background: none;
+			border: none;
+			color: var(--dim);
+			padding: 0;
+			text-decoration: underline;
+		}
+		button.link:hover { color: var(--text); border: none; }
+
+		.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+		.grid.three { grid-template-columns: 1fr 1fr 1fr; }
+		.field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+		.field label { color: var(--dim); font-size: 10px; }
+		.field select, .field input { width: 100%; }
+
+		.legend { display: flex; flex-wrap: wrap; gap: 3px 10px; font-size: 10px; color: var(--dim); }
+		.legend span { display: flex; align-items: center; gap: 4px; }
+		.legend i { width: 9px; height: 2px; }
+
+		.note { font-size: 10px; color: var(--dim); margin-top: 6px; line-height: 1.45; }
+		.note.warn { color: #d9a441; }
+
+		#info { font-size: 10.5px; color: var(--dim); }
+		#status { font-size: 11px; color: var(--dim); min-height: 16px; }
+		#status.error { color: #ff7875; }
+		#status.ok { color: #73d13d; }
+		#status.warn { color: #d9a441; }
+	</style>
+</head>
+
+<body>
+	<header>
+		<button id="importSvg" class="primary">Import SVG</button>
+		<button id="readSelection">Read selection</button>
+		<span id="pathName">No path yet</span>
+		<button id="generate" disabled>Generate</button>
+		<input type="file" id="svgFile" accept=".svg,image/svg+xml" hidden>
+	</header>
+
+	<main>
+		<div id="stage"><canvas id="previewCanvas"></canvas></div>
+
+		<aside>
+			<div>
+				<h2>Imported drawing</h2>
+				<div class="grid">
+					<div class="field">
+						<label for="boardHeight">Board mm</label>
+						<input type="number" id="boardHeight" value="200" min="20" step="10">
+					</div>
+					<div class="field">
+						<label for="arcTolerance">Detail mm</label>
+						<input type="number" id="arcTolerance" value="0.5" min="0.05" step="0.05">
+					</div>
+				</div>
+				<div id="importInfo" class="note"></div>
+			</div>
+
+			<div>
+				<h2>Track</h2>
+				<div id="trackSpec" class="note"></div>
+			</div>
+
+			<div>
+				<div class="legend" id="legend"></div>
+				<div id="info"></div>
+			</div>
+
+			<div id="status"></div>
+		</aside>
+	</main>
+
+	<script>
+		// The host does not reliably inject `eda` into the iframe scope.
+		if (typeof eda === 'undefined') {
+			window.eda = (window.parent && window.parent.eda) || undefined;
+		}
+	</script>
+
+	<script src="/iframe/js/math2d.js"></script>
+	<script src="/iframe/js/pattern.js"></script>
+	<script src="/iframe/js/builder.js"></script>
+	<script src="/iframe/js/svgpath.js"></script>
+	<script src="/iframe/js/selection.js"></script>
+	<script src="/iframe/js/emit.js"></script>
+	<script src="/iframe/js/preview.js"></script>
+	<script src="/iframe/js/main.js"></script>
+
+	<script>
+		// Called directly: DOMContentLoaded may already have fired by the time
+		// these end-of-body scripts run, leaving the dialog empty.
+		window.App.init();
+	</script>
+</body>
+
+</html>
