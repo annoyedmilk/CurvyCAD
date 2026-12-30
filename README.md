@@ -1,88 +1,69 @@
 # CurvyCAD
 
-Turn the shape of a racetrack into a circuit board that can drive a car around it.
+Turn the outline of a racetrack into a circuit board that drives a small magnetic car.
+CurvyCAD is an extension for EasyEDA Pro.
 
-## What you get
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/panel-dark.png">
+  <img src="images/panel-light.png" alt="The CurvyCAD panel with a preview of a track">
+</picture>
 
-A small magnet car sitting on a circuit board can be pushed along by coils built
-into the board itself. Laying those coils out by hand is the hard part. They have
-to repeat evenly, bend with every corner, and close cleanly at the end of the lap.
+## Install
 
-CurvyCAD does that. Give it the shape of a track and it fills the shape in with
-everything the track needs:
+1. Download the `.eext` file from the
+   [latest release](https://github.com/annoyedmilk/CurvyCAD/releases/latest).
+2. In EasyEDA Pro 4.1.93 or later, open the Extension Manager and import the file.
 
-- two sets of coils, offset from each other, which is what makes the magnetic
-  push travel along the track rather than just sit still
-- guide rails on the surface to keep the car on course
-- a printed border so the edge of the track is visible on the finished board
+To show CurvyCAD in the top menu bar, open the Extension Manager, select CurvyCAD, and
+turn on "Show at header menu" under Config.
 
-The coils stay evenly spaced through the corners instead of bunching up on the
-inside of a turn, and the two phases are wired as proper nets, so the board
-passes the design rule check rather than reading as a mass of shorts.
+## Create a track
 
-## Two ways to give it a shape
+1. Open a board, then choose Advanced > CurvyCAD > Create Track.
+2. Drop an SVG of your track on the panel. Draw the track as a single line, which
+   becomes its center. To use a path on the board instead, select it and click Use
+   Selection.
+3. Set the height and the smallest corner in millimeters (mm), and check the preview.
+4. Click Create Track.
 
-**Import a drawing.** Trace the track in a drawing program, save it as an SVG,
-and press Import SVG. A circuit traced from a map, a logo, any closed shape.
+CurvyCAD draws the coils, rails, and border, then runs the design rule check. To remove
+the track, undo once. Copper layers that were added stay on the board.
 
-**Draw it in the editor.** Draw a path with the line and arc tools, select it,
-and press Read selection. The pieces have to meet end to end and run smoothly
-into each other, so round every corner off with an arc. If a corner is left
-sharp, the panel says which two pieces meet at an angle rather than quietly
-building a track that ignores the bend.
+![A close view of the coils and rails](images/coils.png)
 
-## Using it
+## Before you order
 
-1. Choose **CurvyCAD > Generate Track** from the menu.
-2. Import a drawing or read a selection.
-3. Set the board size. The preview follows as you type.
-4. Press **Generate**.
+- **Corners.** The original track uses corners of 45 mm or more. In tighter corners, the
+  magnets of a car no longer line up with the coils. In a simulation, a car keeps 93% of
+  its force at 45 mm, 85% at 30 mm, and 51% at 16 mm.
+- **Copper.** Order four layers with 1 oz inner copper. Thin inner copper doubles the
+  resistance of the coils.
+- **Layer stack.** Choose a stack with a thin layer, about 0.2 mm, between the top and
+  the first inner layer. It keeps the coils close to the car.
+- **Driver.** The two coils work like a stepper motor. On a closed track, each coil is
+  open at the start, marked in the preview. Connect your driver there.
+- **Board outline.** Add the outline of the board yourself.
 
-A path drawn in the editor is replaced by the finished track. An imported drawing
-is not, so it can be placed more than once.
+## Print a car
 
-## What you control
+Gauss Speedway includes two cars to 3D print, as STL files:
 
-Less than you might expect, and on purpose.
+- [MagnetCar202211](https://github.com/mcbridejc/GaussSpeedway/blob/main/doc/MagnetCar202211.stl)
+  holds four magnets, 5 mm apart across the track and 8 mm apart along it.
+- [SkinnyCar](https://github.com/mcbridejc/GaussSpeedway/blob/main/doc/SkinnyCar.stl) holds
+  three magnets in a row, about 4 mm apart.
 
-The track itself is fixed: 10 mm wide, a 4 mm repeat, 0.45 mm traces, 0.3 mm
-vias. Those numbers come from the magnet and the car that run on it, not from the
-board, so changing them would give a track the car does not work on. The panel
-shows them and does not let you edit them. The layers are fixed for the same
-reason: the coils cross over each other and need two inner layers to do it, so
-the design needs a four layer board.
+## Build
 
-What is yours to choose is the board size, and how closely the track follows an
-imported drawing.
-
-## Corners get opened out
-
-The coils cannot bend sharply. A corner tighter than about 16 mm radius squeezes
-the copper on the inside of the bend until it breaks the clearance rule, so any
-corner tighter than that is opened out to the tightest radius that works.
-
-The panel tells you how many corners were changed and by how much, and the dashed
-line in the preview is the centreline the coils actually follow rather than the
-one you drew. On a circuit traced from a real racetrack, expect the chicanes to
-come out as gentle curves. A bigger board wins some of that back, though never
-all of it.
-
-## Worth knowing
-
-**The repeat gets adjusted.** A coil pattern that stopped halfway through would
-leave a dead end, so it is stretched very slightly to fit a whole number of
-repeats along the lap. The panel shows the spacing it actually used.
-
-**Long tracks are big.** A lap of 800 mm at a 4 mm repeat is around 3,500
-separate pieces of copper, and it takes a minute or so to draw.
+With Node.js 22.18 or later, run `npm install`, `npm test`, and `npm run build`. The
+extension is saved in `dist`.
 
 ## Credits
 
-Based on [curvycad](https://github.com/mcbridejc/curvycad) by Jeff McBride (MIT
-licence), originally a Python tool for KiCad. The coil pattern and its dimensions
-come from the same author's
-[Gauss Speedway](https://github.com/mcbridejc/GaussSpeedway) racetrack.
+CurvyCAD is based on [curvycad](https://github.com/mcbridejc/curvycad) and
+[Gauss Speedway](https://github.com/mcbridejc/GaussSpeedway) by Jeff McBride. The track in
+the pictures is a simplified circuit from
+[f1-circuits](https://github.com/bacinger/f1-circuits) by Tomislav Bacinger.
 
-## Licence
-
-Apache-2.0. Copyright 2026 Marco Müller.
+Licensed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for the licenses of
+the original work.

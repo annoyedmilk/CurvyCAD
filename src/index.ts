@@ -1,19 +1,7 @@
-// Entry point. All logic lives in iframe/js/; this only opens the window.
-// Every registerFn in extension.json must be exported here.
-import extensionConfig from '../extension.json' with { type: 'json' };
-
-// eslint-disable-next-line unused-imports/no-unused-vars
-export function activate(status?: 'onStartupFinished', arg?: string): void {}
-
-export function openCurvyCad(): void {
-	eda.sys_IFrame.openIFrame('/iframe/index.html', 900, 700, undefined, {
+// EasyEDA calls this function by the name given in extension.json.
+export function openPanel(): void {
+	void eda.sys_IFrame.openIFrame('/iframe/index.html', 960, 640, 'curvycad', {
+		title: 'CurvyCAD',
 		minimizeButton: true,
 	});
-}
-
-export function about(): void {
-	eda.sys_Dialog.showInformationMessage(
-		eda.sys_I18n.text('CurvyCAD v', undefined, undefined, extensionConfig.version),
-		eda.sys_I18n.text('About'),
-	);
 }

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<title>CurvyCAD</title>
+	<style>/* style */</style>
+</head>
+<body>
+	<main>
+		<canvas id="preview" role="img" aria-label="Preview of the track"></canvas>
+		<ul id="legend" hidden>
+			<li class="layer-3">Border</li>
+			<li class="layer-1">Rails</li>
+			<li class="layer-15">Coils, inner 1</li>
+			<li class="layer-16">Coils, inner 2</li>
+			<li class="start" id="start-key">Coil connections</li>
+			<li class="guide" id="guide-key">Your drawing</li>
+		</ul>
+		<div id="empty">
+			<h1>Create a track</h1>
+			<ol>
+				<li>Drop an SVG here that shows your track as a single line, or select a path in the editor and click Use Selection.</li>
+				<li>Set the size, and check the preview.</li>
+				<li>Click Create Track.</li>
+			</ol>
+		</div>
+	</main>
+
+	<aside>
+		<div id="controls">
+			<section class="buttons">
+				<button id="import">Import SVG…</button>
+				<button id="select">Use Selection</button>
+				<input id="file" type="file" accept=".svg,image/svg+xml" hidden>
+			</section>
+
+			<section id="size" hidden>
+				<div class="row">
+					<label for="height">Height</label>
+					<span class="field"><input id="height" type="number" value="200" min="50" max="1000" step="10"> mm</span>
+				</div>
+				<div class="row">
+					<label for="radius">Smallest corner</label>
+					<span class="field"><input id="radius" type="number" value="45" min="16" max="100" step="1"> mm</span>
+				</div>
+				<p class="hint">The original track uses 45 mm or more.</p>
+				<div class="row">
+					<label for="tolerance" title="A lower tolerance follows the drawing more closely">Tolerance</label>
+					<span class="field"><input id="tolerance" type="number" value="0.5" min="0.05" max="5" step="0.05"> mm</span>
+				</div>
+			</section>
+
+			<section id="facts" hidden>
+				<dl>
+					<div class="row"><dt>Size</dt><dd id="extent"></dd></div>
+					<div class="row"><dt>Lap</dt><dd id="lap"></dd></div>
+					<div class="row" title="Each of the two coils, without connections"><dt>Coil resistance</dt><dd id="resistance"></dd></div>
+					<div class="row" title="Each of the two coils, without connections"><dt>Coil inductance</dt><dd id="inductance"></dd></div>
+				</dl>
+				<div class="row">
+					<label for="copper">Inner copper</label>
+					<select id="copper"><option value="0.5">0.5 oz</option><option value="1" selected>1 oz</option></select>
+				</div>
+				<p class="hint">Thicker copper lowers the resistance. Order the same weight.</p>
+			</section>
+		</div>
+
+		<footer>
+			<p id="status" role="status"></p>
+			<progress id="progress" hidden></progress>
+			<button id="create" class="primary" disabled>Create Track</button>
+		</footer>
+	</aside>
+
+	<script>
+		// EasyEDA does not always share its API with the panel directly.
+		window.eda ??= window.parent.eda;
+	</script>
+	<script>/* script */</script>
+</body>
+</html>

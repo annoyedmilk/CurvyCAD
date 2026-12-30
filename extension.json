@@ -2,25 +2,19 @@
 	"name": "curvycad",
 	"uuid": "adfc1f62b0474166b6f38f55dc292b22",
 	"displayName": "CurvyCAD",
-	"description": "Turn a track outline into a magnetic racetrack PCB: two phase drive coils, guide rails and a printed border, laid along any path.",
-	"version": "1.0.0",
+	"description": "Turn the outline of a racetrack into a circuit board that drives a magnetic car around it.",
+	"version": "2.0.0",
 	"publisher": "Marco Müller",
 	"engines": {
-		"eda": "^3.0.0"
+		"eda": "^4.1.93"
 	},
 	"license": "Apache-2.0",
 	"repository": {
-		"type": "extension-store",
+		"type": "github",
 		"url": "https://github.com/annoyedmilk/CurvyCAD"
 	},
 	"categories": "PCB",
-	"keywords": [
-		"racetrack",
-		"coils",
-		"magnetic",
-		"parametric",
-		"track"
-	],
+	"keywords": ["racetrack", "coils", "magnetic", "track"],
 	"images": {
 		"logo": "./images/logo.png"
 	},
@@ -32,18 +26,13 @@
 	"headerMenus": {
 		"pcb": [
 			{
-				"id": "CurvyCAD",
+				"id": "curvycad",
 				"title": "CurvyCAD",
 				"menuItems": [
 					{
-						"id": "GenerateTrack",
-						"title": "Generate Track",
-						"registerFn": "openCurvyCad"
-					},
-					{
-						"id": "About",
-						"title": "About",
-						"registerFn": "about"
+						"id": "curvycad-open",
+						"title": "Create Track...",
+						"registerFn": "openPanel"
 					}
 				]
 			}
